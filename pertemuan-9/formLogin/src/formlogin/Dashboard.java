@@ -4,19 +4,84 @@
  */
 package formlogin;
 
+import Database.Konektor;
+import java.awt.Image;
+import java.io.File;
+import java.io.FileInputStream;
+import java.sql.*;
+import javax.swing.ImageIcon;
+import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
+
 /**
  *
  * @author rapuri
  */
 public class Dashboard extends javax.swing.JFrame {
     
+    
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Dashboard.class.getName());
+    File selectedFile;
+
 
     /**
      * Creates new form Dashboard
      */
     public Dashboard() {
         initComponents();
+        LoadJenisBarang();
+        loadTable();
+    }
+//    Load Jenis Barang
+    private void LoadJenisBarang(){
+        cbJenis.removeAllItems();
+        cbJenis.addItem("Elektronik");
+        cbJenis.addItem("ATK");
+        cbJenis.addItem("Makanan");
+        cbJenis.addItem("Minuman");
+    }
+    
+    private void clearForm(){
+        txtNama.setText("");
+        cbJenis.setSelectedIndex(0);
+        txtJumlah.setText("");
+        txtHarga.setText("");
+    }
+    //Read Barang DB
+    private void loadTable(){
+        DefaultTableModel model = new DefaultTableModel();
+        model.addColumn("ID");
+        model.addColumn("Nama Barang");
+        model.addColumn("Jenis");
+        model.addColumn("Jumlah");
+        model.addColumn("Harga");
+
+        try{
+            Connection conn = Konektor.getConnection();
+            Statement st = conn.createStatement();
+            ResultSet rs = st.executeQuery("SELECT * FROM inventory");
+
+            while (rs.next()) {
+                model.addRow(new Object[]{
+                    rs.getInt("id"),
+                    rs.getString("nama_barang"),
+                    rs.getString("jenis_barang"),
+                    rs.getInt("jumlah"),
+                    rs.getInt("harga")
+                });
+            }
+
+            tblInventory.setModel(model);
+
+            // sembunyikan kolom ID
+            tblInventory.getColumnModel().getColumn(0).setMinWidth(0);
+            tblInventory.getColumnModel().getColumn(0).setMaxWidth(0);
+
+        }catch(Exception e){
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
     }
 
     /**
@@ -28,31 +93,289 @@ public class Dashboard extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jLabel1 = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblInventory = new javax.swing.JTable();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        txtNama = new javax.swing.JTextField();
+        cbJenis = new javax.swing.JComboBox<>();
+        jLabel5 = new javax.swing.JLabel();
+        txtJumlah = new javax.swing.JTextField();
+        jLabel6 = new javax.swing.JLabel();
+        txtHarga = new javax.swing.JTextField();
+        btnUpdate = new javax.swing.JButton();
+        btnAdd = new javax.swing.JButton();
+        btnDelete = new javax.swing.JButton();
+        lblGambar = new javax.swing.JLabel();
+        btnUpload = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        jLabel1.setText("SELAMAT DATANG DI DASHBOARD");
+        tblInventory.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        tblInventory.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblInventoryMouseClicked(evt);
+            }
+        });
+        jScrollPane1.setViewportView(tblInventory);
+
+        jLabel2.setText("Inventaris Barang");
+
+        jLabel3.setText("Nama Barang");
+
+        jLabel4.setText("Jenis Barang");
+
+        txtNama.addActionListener(this::txtNamaActionPerformed);
+
+        cbJenis.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Elektronik", "ATK", "Makanan", "Minuman" }));
+
+        jLabel5.setText("Jumlah Items");
+
+        jLabel6.setText("Harga Satuan");
+
+        btnUpdate.setText("UPDATE");
+        btnUpdate.addActionListener(this::btnUpdateActionPerformed);
+
+        btnAdd.setText("ADD");
+        btnAdd.addActionListener(this::btnAddActionPerformed);
+
+        btnDelete.setText("DELETE");
+        btnDelete.addActionListener(this::btnDeleteActionPerformed);
+
+        btnUpload.setText("Upload");
+        btnUpload.addActionListener(this::btnUploadActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(107, 107, 107)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 670, Short.MAX_VALUE)
+                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel3)
+                                    .addComponent(jLabel4))
+                                .addGap(18, 18, 18)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(txtNama)
+                                    .addComponent(cbJenis, javax.swing.GroupLayout.PREFERRED_SIZE, 176, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGap(149, 149, 149)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel6)
+                                    .addComponent(jLabel5)))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(btnAdd, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addComponent(btnUpdate, javax.swing.GroupLayout.PREFERRED_SIZE, 122, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addComponent(btnDelete, javax.swing.GroupLayout.PREFERRED_SIZE, 122, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(btnUpload, javax.swing.GroupLayout.PREFERRED_SIZE, 93, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addComponent(txtJumlah, javax.swing.GroupLayout.DEFAULT_SIZE, 130, Short.MAX_VALUE)
+                            .addComponent(txtHarga, javax.swing.GroupLayout.DEFAULT_SIZE, 130, Short.MAX_VALUE))))
+                .addGap(120, 120, 120))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(90, Short.MAX_VALUE)
-                .addComponent(jLabel1)
-                .addGap(86, 86, 86))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(jLabel2)
+                        .addGap(385, 385, 385))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(lblGambar)
+                        .addGap(173, 173, 173))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(135, 135, 135)
-                .addComponent(jLabel1)
-                .addContainerGap(147, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addGap(26, 26, 26)
+                .addComponent(jLabel2)
+                .addGap(58, 58, 58)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel3)
+                    .addComponent(txtNama, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel5)
+                    .addComponent(txtJumlah, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(35, 35, 35)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel4)
+                    .addComponent(cbJenis, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel6)
+                    .addComponent(txtHarga, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(43, 43, 43)
+                .addComponent(lblGambar)
+                .addGap(37, 37, 37)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(btnUpload, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(btnUpdate, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnAdd, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnDelete, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 54, Short.MAX_VALUE)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 219, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(16, 16, 16))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
+        int row = tblInventory.getSelectedRow();
+        String id = tblInventory.getValueAt(row, 0).toString();
+
+        try {
+            Connection conn = Konektor.getConnection();
+            String sql = "UPDATE inventory SET nama_barang=?, jenis_barang=?, jumlah=?, harga=? WHERE id=?";
+            PreparedStatement pst = conn.prepareStatement(sql);
+
+            pst.setString(1, txtNama.getText());
+            pst.setString(2, cbJenis.getSelectedItem().toString());
+            pst.setInt(3, Integer.parseInt(txtJumlah.getText()));
+            pst.setInt(4, Integer.parseInt(txtHarga.getText()));
+            pst.setInt(5, Integer.parseInt(id));
+
+            pst.executeUpdate();
+            JOptionPane.showMessageDialog(this, "Data berhasil diupdate");
+
+            loadTable();
+            clearForm();
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }//GEN-LAST:event_btnUpdateActionPerformed
+
+    private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
+        if (txtNama.getText().isEmpty() ||
+            txtJumlah.getText().isEmpty() ||
+            txtHarga.getText().isEmpty() ||
+            selectedFile == null) {
+
+            JOptionPane.showMessageDialog(this, "Lengkapi data & upload gambar!");
+            return;
+        }
+
+        try {
+            Connection conn = Konektor.getConnection();
+            String sql = "INSERT INTO inventory (nama_barang, jenis_barang, jumlah, harga, gambar) VALUES (?,?,?,?,?)";
+            PreparedStatement pst = conn.prepareStatement(sql);
+
+            pst.setString(1, txtNama.getText());
+            pst.setString(2, cbJenis.getSelectedItem().toString());
+            pst.setInt(3, Integer.parseInt(txtJumlah.getText()));
+            pst.setInt(4, Integer.parseInt(txtHarga.getText()));
+
+            FileInputStream fis = new FileInputStream(selectedFile);
+            pst.setBinaryStream(5, fis, (int) selectedFile.length());
+
+            pst.executeUpdate();
+
+            JOptionPane.showMessageDialog(this, "Barang berhasil ditambahkan");
+
+            loadTable();
+            clearForm();
+            lblGambar.setIcon(null);
+            selectedFile = null;
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }//GEN-LAST:event_btnAddActionPerformed
+
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        int row = tblInventory.getSelectedRow();
+        String id = tblInventory.getValueAt(row, 0).toString();
+
+        try {
+            Connection conn = Konektor.getConnection();
+            String sql = "DELETE FROM inventory WHERE id=?";
+            PreparedStatement pst = conn.prepareStatement(sql);
+            pst.setInt(1, Integer.parseInt(id));
+
+            pst.executeUpdate();
+            JOptionPane.showMessageDialog(this, "Data berhasil dihapus");
+
+            loadTable();
+            clearForm();
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }//GEN-LAST:event_btnDeleteActionPerformed
+
+    private void txtNamaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNamaActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtNamaActionPerformed
+
+    private void tblInventoryMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblInventoryMouseClicked
+        int row = tblInventory.getSelectedRow();
+
+        txtNama.setText(tblInventory.getValueAt(row, 1).toString());
+        cbJenis.setSelectedItem(tblInventory.getValueAt(row, 2).toString());
+        txtJumlah.setText(tblInventory.getValueAt(row, 3).toString());
+        txtHarga.setText(tblInventory.getValueAt(row, 4).toString());
+
+        try {
+            int id = Integer.parseInt(tblInventory.getValueAt(row, 0).toString());
+
+            Connection conn = Konektor.getConnection();
+            PreparedStatement pst = conn.prepareStatement(
+                "SELECT gambar FROM inventory WHERE id=?"
+            );
+            pst.setInt(1, id);
+            ResultSet rs = pst.executeQuery();
+
+            if (rs.next()) {
+                byte[] img = rs.getBytes("gambar");
+
+                ImageIcon icon = new ImageIcon(
+                    new ImageIcon(img).getImage()
+                        .getScaledInstance(150, 150, Image.SCALE_SMOOTH)
+                );
+
+                lblGambar.setIcon(icon);
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+
+        
+        
+    }//GEN-LAST:event_tblInventoryMouseClicked
+
+    private void btnUploadActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUploadActionPerformed
+        JFileChooser chooser = new JFileChooser();
+        int result = chooser.showOpenDialog(this);
+
+        if (result == JFileChooser.APPROVE_OPTION) {
+            selectedFile = chooser.getSelectedFile();
+
+            ImageIcon icon = new ImageIcon(
+                new ImageIcon(selectedFile.getAbsolutePath())
+                    .getImage()
+                    .getScaledInstance(150, 150, Image.SCALE_SMOOTH)
+            );
+
+            lblGambar.setIcon(icon);
+        }
+    }//GEN-LAST:event_btnUploadActionPerformed
 
     /**
      * @param args the command line arguments
@@ -80,6 +403,21 @@ public class Dashboard extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel jLabel1;
+    private javax.swing.JButton btnAdd;
+    private javax.swing.JButton btnDelete;
+    private javax.swing.JButton btnUpdate;
+    private javax.swing.JButton btnUpload;
+    private javax.swing.JComboBox<String> cbJenis;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel lblGambar;
+    private javax.swing.JTable tblInventory;
+    private javax.swing.JTextField txtHarga;
+    private javax.swing.JTextField txtJumlah;
+    private javax.swing.JTextField txtNama;
     // End of variables declaration//GEN-END:variables
 }

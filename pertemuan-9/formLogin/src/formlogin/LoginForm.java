@@ -63,6 +63,11 @@ public class LoginForm extends javax.swing.JFrame {
 
         CreateAccount.setForeground(new java.awt.Color(51, 102, 255));
         CreateAccount.setText("Create one");
+        CreateAccount.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
+            public void mouseMoved(java.awt.event.MouseEvent evt) {
+                CreateAccountMouseMoved(evt);
+            }
+        });
         CreateAccount.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 CreateAccountMouseClicked(evt);
@@ -76,7 +81,7 @@ public class LoginForm extends javax.swing.JFrame {
             }
         });
 
-        jLabel3.setText("Username");
+        jLabel3.setText("Email");
 
         jLabel4.setText("Password");
 
@@ -152,7 +157,7 @@ public class LoginForm extends javax.swing.JFrame {
 
         try {
             Connection conn = Konektor.getConnection();
-            String sql = "SELECT * FROM users WHERE username = ? AND password = ?";
+            String sql = "SELECT * FROM users WHERE Email = ? AND Password = ?";
             PreparedStatement pst = conn.prepareStatement(sql);
 
             pst.setString(1, email);
@@ -160,9 +165,13 @@ public class LoginForm extends javax.swing.JFrame {
 
             ResultSet rs = pst.executeQuery();
 
-            if (rs.next()) {
-                JOptionPane.showMessageDialog(this, "Login Berhasil!");
-                 new Dashboard().setVisible(true);
+            if(email.equals("admin123") && pass.equals("admin123")){
+                new Dashboard().setVisible(true);
+                this.dispose();
+            
+            }else if (rs.next()) {
+                 JOptionPane.showMessageDialog(this, "Login Berhasil!");
+                 new Transaksi().setVisible(true);
                  this.dispose();
 
             } else {
@@ -180,12 +189,17 @@ public class LoginForm extends javax.swing.JFrame {
     }//GEN-LAST:event_SignInBtnActionPerformed
 
     private void CreateAccountMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_CreateAccountMouseClicked
-        // TODO add your handling code here:
+        new RegisterForm().setVisible(true);
+        this.dispose();        // TODO add your handling code here:
     }//GEN-LAST:event_CreateAccountMouseClicked
 
     private void FogetPassTextMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_FogetPassTextMouseClicked
         // TODO add your handling code here:
     }//GEN-LAST:event_FogetPassTextMouseClicked
+
+    private void CreateAccountMouseMoved(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_CreateAccountMouseMoved
+        // TODO add your handling code here:
+    }//GEN-LAST:event_CreateAccountMouseMoved
 
     /**
      * @param args the command line arguments
