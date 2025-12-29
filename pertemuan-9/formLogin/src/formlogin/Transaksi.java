@@ -98,8 +98,6 @@ public class Transaksi extends javax.swing.JFrame {
         });
         jScrollPane1.setViewportView(tblInventoryUser);
 
-        lblGambar.setText("Gambar");
-
         jLabel1.setText("Nama Barang");
 
         jLabel2.setText("Harga Barang");
@@ -218,22 +216,47 @@ public class Transaksi extends javax.swing.JFrame {
 
     private void btnBeliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBeliActionPerformed
         int row = tblInventoryUser.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih barang terlebih dahulu!");
+            return;
+        }
+
         int idBarang = Integer.parseInt(tblInventoryUser.getValueAt(row, 0).toString());
         int stok = Integer.parseInt(tblInventoryUser.getValueAt(row, 3).toString());
 
+        if (txtJumlahBeli.getText().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Jumlah beli belum diisi!");
+            return;
+        }
+
         int jumlahBeli = Integer.parseInt(txtJumlahBeli.getText());
         int harga = Integer.parseInt(txtHarga.getText());
-        int total = jumlahBeli * harga;
+        int total = harga * jumlahBeli;
 
         if (jumlahBeli > stok) {
             JOptionPane.showMessageDialog(this, "Stok tidak mencukupi!");
             return;
         }
 
+        // === TAMPILKAN POPUP PEMBAYARAN ===
+        PopupPembayaran dialog = new PopupPembayaran(
+            (java.awt.Frame) SwingUtilities.getWindowAncestor(this),
+            true,
+            total
+        );
+        dialog.setVisible(true);
+
+        // ⛔ JIKA BATAL → STOP
+        if (!dialog.isPembayaranBerhasil()) {
+            JOptionPane.showMessageDialog(this, "Transaksi dibatalkan");
+            return;
+        }
+
+
+        // === SIMPAN TRANSAKSI ===
         try {
             Connection conn = Konektor.getConnection();
 
-            // simpan transaksi
             PreparedStatement pst = conn.prepareStatement(
                 "INSERT INTO transaksi (id_barang, jumlah_beli, harga_satuan, total_harga, tanggal) " +
                 "VALUES (?, ?, ?, ?, NOW())"
@@ -244,7 +267,6 @@ public class Transaksi extends javax.swing.JFrame {
             pst.setInt(4, total);
             pst.executeUpdate();
 
-            // update stok
             PreparedStatement pst2 = conn.prepareStatement(
                 "UPDATE inventory SET jumlah = jumlah - ? WHERE id = ?"
             );
@@ -253,7 +275,6 @@ public class Transaksi extends javax.swing.JFrame {
             pst2.executeUpdate();
 
             JOptionPane.showMessageDialog(this, "Transaksi berhasil!");
-
             loadInventoryUser();
             txtJumlahBeli.setText("");
             txtTotal.setText("0");
@@ -261,6 +282,7 @@ public class Transaksi extends javax.swing.JFrame {
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, e.getMessage());
         }
+
     }//GEN-LAST:event_btnBeliActionPerformed
 
     private void txtJumlahBeliKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtJumlahBeliKeyReleased
